@@ -1,0 +1,250 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style type="text/css">
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft YaHei", "微软雅黑", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+
+  body {
+    background: url("{% static 'adminbj.jpg' %}") no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  /* 页面顶部标题 */
+  .site-header {
+    color: white;
+    font-size: 24px;
+    font-weight: normal;
+    margin-bottom: 20px;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+    letter-spacing: 1px;
+  }
+
+  #container {
+    width: auto !important;
+    height: auto !important;
+    background: none !important;
+    border: none !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #content {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .login #content-main {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+    padding: 30px;
+    width: 380px;
+    max-width: 90%;
+    text-align: center;
+  }
+
+  .login-header {
+    color: #dc3545;
+    font-size: 22px;
+    font-weight: normal;
+    margin: 0 0 5px 0;
+    letter-spacing: 1px;
+  }
+
+  .login-title {
+    color: #dc3545;
+    font-size: 20px;
+    font-weight: normal;
+    margin: 15px 0 25px 0;
+    letter-spacing: 1px;
+  }
+
+  .login-subtitle {
+    color: #666;
+    font-size: 14px;
+    margin: 0 0 25px 0;
+    font-weight: normal;
+  }
+
+  .login .form-row {
+    padding: 8px 0;
+    overflow: visible;
+    text-align: left;
+  }
+
+  .login .form-row label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: normal;
+    font-size: 14px;
+    color: #333;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .login .form-row input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-size: 14px;
+    background-color: #f9f9f9;
+  }
+
+  .login .submit-row {
+    padding: 15px 0 0 0;
+    text-align: center;
+    border: none;
+    background: none;
+  }
+
+  .login .submit-row input {
+    background: #dc3545;
+    border: none;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    font-weight: normal;
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+
+  .login .submit-row input:hover {
+    background: #c82333;
+  }
+
+  .login .password-reset-link {
+    text-align: center;
+    margin-top: 15px;
+  }
+
+  .login .password-reset-link a {
+    color: #dc3545;
+    text-decoration: none;
+    font-size: 14px;
+  }
+
+  .login .password-reset-link a:hover {
+    text-decoration: underline;
+  }
+
+  .errornote {
+    background: #ffefef;
+    border: 1px solid #ffcaca;
+    border-radius: 4px;
+    color: #c53f3f;
+    padding: 10px 15px;
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+
+  .login p.errornote {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 15px 0;
+  }
+
+  /* 添加返回用户登录链接样式 */
+  .back-to-login {
+    text-align: center;
+    margin-top: 15px;
+  }
+
+  .back-to-login a {
+    color: #dc3545;
+    text-decoration: none;
+    font-size: 14px;
+  }
+
+  .back-to-login a:hover {
+    text-decoration: underline;
+  }
+
+  /* 隐藏Django管理后台的标题和其他元素 */
+  #header {
+    display: none;
+  }
+</style>
+{% endblock %}
+
+{% block bodyclass %}login{% endblock %}
+
+{% block usertools %}{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block nav-sidebar %}{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <h1 class="login-header">旅游推荐系统管理后台</h1>
+  <h2 class="login-title">管理员登录</h2>
+
+  {% if form.errors and not form.non_field_errors %}
+  <p class="errornote">
+    {% if form.errors.items|length == 1 %}{% translate "请更正下面的错误。" %}{% else %}{% translate "请更正下面的错误。" %}{% endif %}
+  </p>
+  {% endif %}
+
+  {% if form.non_field_errors %}
+  {% for error in form.non_field_errors %}
+  <p class="errornote">
+    {{ error }}
+  </p>
+  {% endfor %}
+  {% endif %}
+
+  {% if user.is_authenticated %}
+  <p class="errornote">
+    {% blocktranslate trimmed %}
+    您已以 {{ username }} 的身份登录，但没有权限访问此页面。
+    您想使用其他账号登录吗？
+    {% endblocktranslate %}
+  </p>
+  {% endif %}
+
+  <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+    <div class="form-row">
+      {{ form.username.errors }}
+      <label for="id_username">用户名:</label>
+      {{ form.username }}
+    </div>
+    <div class="form-row">
+      {{ form.password.errors }}
+      <label for="id_password">密码:</label>
+      {{ form.password }}
+      <input type="hidden" name="next" value="{{ next }}">
+    </div>
+    <div class="submit-row">
+      <input type="submit" value="登录">
+    </div>
+  </form>
+
+  <div class="back-to-login">
+    <a href="{% url 'login' %}">返回用户登录</a>
+  </div>
+</div>
+{% endblock %}

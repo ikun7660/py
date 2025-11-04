@@ -1,0 +1,375 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 旅游推荐系统{% endblock %}
+
+{% block page_title %}数据概览{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .card {
+            margin-bottom: 20px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border: none;
+            border-radius: 0.5rem;
+        }
+
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+            padding: 1rem;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #0d6efd;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card p {
+            color: #6c757d;
+            margin-bottom: 0;
+        }
+
+        .chart-container {
+            height: 300px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <!-- 统计卡片 -->
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <i class="fas fa-star"></i>
+                <h3>{{ a5Len }}</h3>
+                <p>5A级景区数量</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <i class="fas fa-map-marker-alt"></i>
+                <h3>{{ provienceDicSort|length }}</h3>
+                <p>覆盖省份数量</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <i class="fas fa-users"></i>
+                <h3>{{ userBarCharData|length }}</h3>
+                <p>活跃用户天数</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <!-- 省份景点分布 -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar me-2"></i> 省份景点分布
+                </div>
+                <div class="card-body">
+                    <div id="provinceChart" class="chart-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 评分最高的景点 -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-star me-2"></i> 评分最高的景点
+                </div>
+                <div class="card-body">
+                    <div id="scoreChart" class="chart-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <!-- 销量最高的景点 -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-shopping-cart me-2"></i> 销量最高的景点
+                </div>
+                <div class="card-body">
+                    <div id="saleChart" class="chart-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 评论最多的景点 -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-comments me-2"></i> 评论最多的景点
+                </div>
+                <div class="card-body">
+                    <div id="commentChart" class="chart-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <!-- 用户活跃度 -->
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-user-clock me-2"></i> 用户活跃度
+                </div>
+                <div class="card-body">
+                    <div id="userActivityChart" class="chart-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // 省份景点分布图
+        var provinceChart = echarts.init(document.getElementById('provinceChart'));
+        var provinceOption = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'shadow'
+                }
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: {{ Xdata|safe }},
+                axisLabel: {
+                    interval: 0,
+                    rotate: 30
+                }
+            },
+            yAxis: {
+                type: 'value'
+            },
+            series: [{
+                name: '景点数量',
+                type: 'bar',
+                data: {{ Ydata|safe }},
+                itemStyle: {
+                    color: '#0d6efd'
+                }
+            }]
+        };
+        provinceChart.setOption(provinceOption);
+
+        // 评分最高的景点
+        var scoreChart = echarts.init(document.getElementById('scoreChart'));
+        var scoreData = [];
+        {% for item in scoreTop10Data %}
+            scoreData.push({
+                name: '{{ item.title }}',
+                value: {{ item.score }}
+            });
+        {% endfor %}
+
+        var scoreOption = {
+            tooltip: {
+                trigger: 'item',
+                formatter: '{b}: {c}'
+            },
+            series: [{
+                name: '评分',
+                type: 'pie',
+                radius: ['40%', '70%'],
+                avoidLabelOverlap: false,
+                itemStyle: {
+                    borderRadius: 10,
+                    borderColor: '#fff',
+                    borderWidth: 2
+                },
+                label: {
+                    show: false,
+                    position: 'center'
+                },
+                emphasis: {
+                    label: {
+                        show: true,
+                        fontSize: '14',
+                        fontWeight: 'bold'
+                    }
+                },
+                labelLine: {
+                    show: false
+                },
+                data: scoreData
+            }]
+        };
+        scoreChart.setOption(scoreOption);
+
+        // 销量最高的景点
+        var saleChart = echarts.init(document.getElementById('saleChart'));
+        var saleData = [];
+        {% for item in saleCountTop10 %}
+            saleData.push({
+                name: '{{ item.title }}',
+                value: {{ item.saleCount }}
+            });
+        {% endfor %}
+
+        var saleOption = {
+            tooltip: {
+                trigger: 'item',
+                formatter: '{b}: {c}'
+            },
+            series: [{
+                name: '销量',
+                type: 'pie',
+                radius: '50%',
+                data: saleData,
+                emphasis: {
+                    itemStyle: {
+                        shadowBlur: 10,
+                        shadowOffsetX: 0,
+                        shadowColor: 'rgba(0, 0, 0, 0.5)'
+                    }
+                }
+            }]
+        };
+        saleChart.setOption(saleOption);
+
+        // 评论最多的景点
+        var commentChart = echarts.init(document.getElementById('commentChart'));
+        var commentData = [];
+        {% for item in commentsLenTitle %}
+            commentData.push({
+                name: '{{ item.title }}',
+                value: {{ item.commentsLen }}
+            });
+        {% endfor %}
+
+        var commentOption = {
+            tooltip: {
+                trigger: 'item',
+                formatter: '{b}: {c}'
+            },
+            series: [{
+                name: '评论数',
+                type: 'funnel',
+                left: '10%',
+                top: 60,
+                bottom: 60,
+                width: '80%',
+                min: 0,
+                max: 100,
+                minSize: '0%',
+                maxSize: '100%',
+                sort: 'descending',
+                gap: 2,
+                label: {
+                    show: true,
+                    position: 'inside'
+                },
+                labelLine: {
+                    length: 10,
+                    lineStyle: {
+                        width: 1,
+                        type: 'solid'
+                    }
+                },
+                itemStyle: {
+                    borderColor: '#fff',
+                    borderWidth: 1
+                },
+                emphasis: {
+                    label: {
+                        fontSize: 14
+                    }
+                },
+                data: commentData
+            }]
+        };
+        commentChart.setOption(commentOption);
+
+        // 用户活跃度图表
+        var userActivityChart = echarts.init(document.getElementById('userActivityChart'));
+        var userActivityDates = [];
+        var userActivityCounts = [];
+
+        {% for date, count in userBarCharData.items %}
+            userActivityDates.push('{{ date }}');
+            userActivityCounts.push({{ count }});
+        {% endfor %}
+
+        var userActivityOption = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'shadow'
+                }
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: userActivityDates,
+                axisLabel: {
+                    rotate: 45
+                }
+            },
+            yAxis: {
+                type: 'value'
+            },
+            series: [{
+                name: '新增用户数',
+                type: 'line',
+                data: userActivityCounts,
+                markPoint: {
+                    data: [
+                        {type: 'max', name: '最大值'},
+                        {type: 'min', name: '最小值'}
+                    ]
+                },
+                markLine: {
+                    data: [
+                        {type: 'average', name: '平均值'}
+                    ]
+                }
+            }]
+        };
+        userActivityChart.setOption(userActivityOption);
+
+        // 窗口大小变化时重新调整图表大小
+        window.addEventListener('resize', function() {
+            provinceChart.resize();
+            scoreChart.resize();
+            saleChart.resize();
+            commentChart.resize();
+            userActivityChart.resize();
+        });
+    </script>
+{% endblock %}

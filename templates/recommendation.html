@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}推荐系统 - 旅游推荐系统{% endblock %}
+
+{% block page_title %}个性化景点推荐{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .recommendation-header {
+            margin-bottom: 30px;
+        }
+
+        .recommendation-header p {
+            color: #6c757d;
+            font-size: 1.1rem;
+        }
+
+        .card-travel {
+            height: 100%;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .card-travel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-img-top {
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1.25rem;
+        }
+
+        .card-text {
+            color: #6c757d;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .card-meta .badge {
+            padding: 6px 10px;
+        }
+
+        .btn-view {
+            width: 100%;
+        }
+
+        .no-recommendations {
+            text-align: center;
+            padding: 50px 0;
+        }
+
+        .no-recommendations i {
+            font-size: 4rem;
+            color: #dee2e6;
+            margin-bottom: 20px;
+        }
+
+        .no-recommendations h3 {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .no-recommendations p {
+            color: #6c757d;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="recommendation-header">
+        <h3>基于您的历史评价，我们为您推荐以下景点</h3>
+        <p>这些推荐基于协同过滤算法，根据与您有相似偏好的用户的评价生成</p>
+    </div>
+
+    {% if recommended_travels %}
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            {% for travel in recommended_travels %}
+                <div class="col">
+                    <div class="card card-travel">
+                        {% if travel.cover %}
+                            <img src="{{ travel.cover }}" class="card-img-top" alt="{{ travel.title }}">
+                        {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center">
+                                <i class="fas fa-image text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ travel.title }}</h5>
+                            <div class="card-meta">
+                                <span class="badge bg-success">{{ travel.level }}</span>
+                                <span class="badge bg-primary">{{ travel.province }}</span>
+                                <span class="badge bg-warning text-dark">评分: {{ travel.score }}</span>
+                            </div>
+                            <p class="card-text">{{ travel.shortIntro }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-danger fw-bold">¥{{ travel.price }}</span>
+                                <span class="text-muted">月销量: {{ travel.saleCount }}</span>
+                            </div>
+                            <hr>
+                            <a href="{{ travel.detailUrl }}" target="_blank" class="btn btn-outline-primary btn-view">
+                                <i class="fas fa-external-link-alt me-2"></i>查看详情
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-recommendations">
+            <i class="fas fa-search"></i>
+            <h3>暂无推荐结果</h3>
+            <p>您可以先对一些景点进行评价，以便我们为您提供更精准的推荐</p>
+            <a href="/tableData/" class="btn btn-primary mt-3">
+                <i class="fas fa-table me-2"></i>浏览景点列表
+            </a>
+        </div>
+    {% endif %}
+{% endblock %}

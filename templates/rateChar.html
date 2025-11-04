@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}评分统计 - 旅游推荐系统{% endblock %}
+
+{% block page_title %}景点评分分布统计{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .chart-container {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-title {
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .chart-description {
+            margin-bottom: 20px;
+            color: #6c757d;
+        }
+
+        .chart {
+            height: 500px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="chart-container">
+        <h4 class="chart-title"><i class="fas fa-star me-2"></i>景点评分分布统计</h4>
+        <p class="chart-description">
+            该图表展示了景点评分的分布情况，可以直观地看出景点评分的整体水平和分布趋势。
+        </p>
+        <div id="rateChart" class="chart"></div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // 评分分布图表
+        var rateChart = echarts.init(document.getElementById('rateChart'));
+
+        var categories = {{ categories|safe }};
+        var values = {{ values|safe }};
+
+        var option = {
+            tooltip: {
+                trigger: 'item',
+                formatter: '{a} <br/>{b}: {c} ({d}%)'
+            },
+            legend: {
+                orient: 'vertical',
+                left: 10,
+                data: categories
+            },
+            series: [
+                {
+                    name: '评分分布',
+                    type: 'pie',
+                    radius: ['50%', '70%'],
+                    avoidLabelOverlap: false,
+                    label: {
+                        show: true,
+                        formatter: '{b}: {c} ({d}%)'
+                    },
+                    emphasis: {
+                        label: {
+                            show: true,
+                            fontSize: '16',
+                            fontWeight: 'bold'
+                        }
+                    },
+                    labelLine: {
+                        show: true
+                    },
+                    data: categories.map((category, index) => ({
+                        name: category,
+                        value: values[index]
+                    }))
+                }
+            ]
+        };
+
+        rateChart.setOption(option);
+
+        // 窗口大小变化时重新调整图表大小
+        window.addEventListener('resize', function() {
+            rateChart.resize();
+        });
+    </script>
+{% endblock %}

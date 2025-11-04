@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}管理员首页 - 旅游推荐系统{% endblock %}
+
+{% block page_title %}管理员控制面板{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">欢迎，{{ admin_username }}</h5>
+                    <p>这是旅游推荐系统的管理员控制面板。</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">系统统计</h5>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>总景点数量</span>
+                        <span class="badge bg-success">{{ travel_count }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>总用户数量</span>
+                        <span class="badge bg-info">{{ user_count }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">快速操作</h5>
+                    <div class="d-grid gap-2">
+                        <a href="/tableData/" class="btn btn-primary">景点数据管理</a>
+                        <a href="/cityChar/" class="btn btn-info">数据统计分析</a>
+                        <a href="/admin_logout/" class="btn btn-danger">管理员退出</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %} 

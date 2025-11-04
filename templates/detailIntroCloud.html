@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title%}
+详情简介词云图
+{% endblock %}
+{% block content %}
+<div class="pagetitle" style="display: flex;align-items: center">
+    <div style="margin-right: auto">
+        <h1>详情简介词云图</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">主页</a></li>
+                <li class="breadcrumb-item active">详情简介词云图</li>
+            </ol>
+        </nav>
+    </div>
+    <div style="display: flex; align-items: center; gap: 20px;">
+        <a href="{% url 'detailIntroCloud' %}?regenerate=1" class="btn btn-primary btn-sm" id="regenerate-btn">
+            <i class="bi bi-arrow-clockwise"></i> 重新生成词云
+        </a>
+        <h5 style="font-weight: normal; margin: 0;">
+            {{ nowTime.year }} - {{ nowTime.mon }} - {{ nowTime.day }}
+        </h5>
+    </div>
+</div>
+<section class="section dashboard">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">详情简介词云图</h5>
+                    <div id="wordcloud-container"
+                        style="width:100%;min-height:650px;text-align:center;position:relative;">
+                        <div id="loading"
+                            style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;">
+                            <div class="spinner-border text-primary" role="status" style="width:3rem;height:3rem;">
+                                <span class="visually-hidden">加载中...</span>
+                            </div>
+                            <p class="mt-3 fs-5">正在生成词云图，请稍候...</p>
+                            <p class="text-muted">这可能需要几秒钟时间</p>
+                        </div>
+                        <div id="error-message"
+                            style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;color:red;">
+                            <i class="bi bi-exclamation-triangle" style="font-size:4rem;"></i>
+                            <p class="mt-3 fs-5">加载词云图失败</p>
+                            <p class="text-muted mb-3">可能是因为没有足够的详情数据或系统错误</p>
+                            <button id="reload-btn" class="btn btn-primary">重新生成词云图</button>
+                        </div>
+                        <img id="wordcloud-img" style="max-width:100%;max-height:650px;object-fit:contain;"
+                            src="/static/detailCloud.jpg?t={{ nowTime.year }}{{ nowTime.mon }}{{ nowTime.day }}{{ nowTime.hour }}{{ nowTime.minute }}"
+                            alt="详情简介词云图" onerror="handleImageError()">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+    // 图片加载错误处理
+    function handleImageError() {
+        document.getElementById('wordcloud-img').style.display = 'none';
+        document.getElementById('error-message').style.display = 'block';
+    }
+
+    // 重新加载按钮点击事件
+    document.getElementById('reload-btn').addEventListener('click', function () {
+        window.location.href = "{% url 'detailIntroCloud' %}?regenerate=1";
+    });
+
+    // 重新生成按钮点击事件
+    document.getElementById('regenerate-btn').addEventListener('click', function (e) {
+        e.preventDefault();
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('wordcloud-img').style.display = 'none';
+        document.getElementById('error-message').style.display = 'none';
+        window.location.href = this.href;
+    });
+
+    // URL参数检查
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('regenerate') === '1') {
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('wordcloud-img').style.display = 'none';
+
+        // 10秒后刷新页面，不带参数
+        setTimeout(function () {
+            window.location.href = "{% url 'detailIntroCloud' %}";
+        }, 10000);
+    }
+</script>
+{% endblock %}

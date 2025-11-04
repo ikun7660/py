@@ -1,0 +1,85 @@
+{% extends 'base_login.html' %}
+{% load static %}
+
+{% block title %}管理员登录 - 旅游推荐系统{% endblock %}
+
+{% block background_style %}
+body {
+    background-image: url("{% static 'adminbj.jpg' %}");
+}
+{% endblock %}
+
+{% block content %}
+    <div class="login-container">
+        <div class="login-logo">
+            <h1>管理员登录</h1>
+            <p class="text-muted">旅游推荐系统后台管理</p>
+        </div>
+
+        {% if errorMsg %}
+            <div class="alert alert-danger" role="alert">
+                {{ errorMsg }}
+            </div>
+        {% endif %}
+
+        <form method="post" action="/admin_login/">
+            <div class="mb-3">
+                <label for="admin_username" class="form-label">管理员用户名</label>
+                <input type="text" class="form-control" id="admin_username" name="admin_username" required>
+            </div>
+            <div class="mb-3">
+                <label for="admin_password" class="form-label">管理员密码</label>
+                <input type="password" class="form-control" id="admin_password" name="admin_password" required>
+            </div>
+            <button type="submit" class="btn btn-danger btn-login">管理员登录</button>
+        </form>
+
+        <div class="back-link">
+            <p><a href="/login/">返回用户登录</a></p>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .login-container {
+            max-width: 400px;
+            width: 100%;
+            padding: 30px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-logo h1 {
+            color: #dc3545;
+            font-weight: 700;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 10px;
+            font-weight: 600;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .back-link a {
+            color: #dc3545;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+{% endblock %}

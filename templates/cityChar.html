@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}城市统计 - 旅游推荐系统{% endblock %}
+
+{% block page_title %}城市景点分布统计{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .chart-container {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-title {
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .chart-description {
+            margin-bottom: 20px;
+            color: #6c757d;
+        }
+
+        .chart {
+            height: 500px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="chart-container">
+        <h4 class="chart-title"><i class="fas fa-city me-2"></i>城市景点分布统计</h4>
+        <p class="chart-description">
+            该图表展示了各个城市的景点数量分布情况，可以直观地看出哪些城市的景点资源更为丰富。
+        </p>
+        <div id="cityChart" class="chart"></div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // 城市景点分布图表
+        var cityChart = echarts.init(document.getElementById('cityChart'));
+
+        var categories = {{ categories|safe }};
+        var values = {{ values|safe }};
+
+        var option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'shadow'
+                }
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: categories,
+                axisLabel: {
+                    interval: 0,
+                    rotate: 45
+                }
+            },
+            yAxis: {
+                type: 'value',
+                name: '景点数量'
+            },
+            series: [{
+                name: '景点数量',
+                type: 'bar',
+                data: values,
+                itemStyle: {
+                    color: function(params) {
+                        // 生成渐变色
+                        var colorList = ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de', '#3ba272', '#fc8452', '#9a60b4', '#ea7ccc'];
+                        return colorList[params.dataIndex % colorList.length];
+                    }
+                },
+                label: {
+                    show: true,
+                    position: 'top'
+                }
+            }]
+        };
+
+        cityChart.setOption(option);
+
+        // 窗口大小变化时重新调整图表大小
+        window.addEventListener('resize', function() {
+            cityChart.resize();
+        });
+    </script>
+{% endblock %}

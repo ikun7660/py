@@ -1,0 +1,74 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">旅游推荐系统管理后台</a></h1>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  :root {
+    --primary: #dc3545;
+    --secondary: #c82333;
+    --accent: #dc3545;
+    --primary-fg: #fff;
+    --body-fg: #333;
+    --body-bg: #f8f9fa;
+    --header-color: #dc3545;
+  }
+
+  #header {
+    background: var(--header-color);
+    color: #fff;
+  }
+
+  #header a:link,
+  #header a:visited {
+    color: #fff;
+  }
+
+  #branding h1 {
+    color: #fff;
+  }
+
+  div.breadcrumbs {
+    background: #c82333;
+  }
+
+  .module h2,
+  .module caption,
+  .inline-group h2 {
+    background: var(--header-color);
+  }
+
+  .button,
+  input[type=submit],
+  input[type=button],
+  .submit-row input,
+  a.button {
+    background: var(--header-color);
+  }
+
+  .button:hover,
+  input[type=submit]:hover,
+  input[type=button]:hover,
+  .submit-row input:hover {
+    background: var(--secondary);
+  }
+
+  .button.default,
+  input[type=submit].default,
+  .submit-row input.default {
+    background: var(--secondary);
+  }
+
+  .button.default:hover,
+  input[type=submit].default:hover,
+  .submit-row input.default:hover {
+    background: #b21f2d;
+  }
+</style>
+{% endblock %}
